@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>InstaFlow AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080910;--s1:rgba(255,255,255,.04);--s2:rgba(255,255,255,.07);
+  --text:#f0f0f5;--muted:rgba(255,255,255,.38);
+  --pink:#E1306C;--purple:#833AB4;--gold:#FCB045;
+  --green:#4ade80;--red:#f87171;--blue:#60a5fa;--violet:#c084fc;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+a{color:inherit;text-decoration:none}
+
+/* ── Shell ── */
+#shell{display:flex;height:100vh}
+#side{width:210px;min-width:210px;border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;padding:18px 12px;background:rgba(0,0,0,.2)}
+#main{flex:1;overflow-y:auto;padding:24px 28px}
+
+/* ── Sidebar ── */
+.brand{display:flex;align-items:center;gap:9px;padding:2px 4px;margin-bottom:22px}
+.b-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--purple),var(--pink),var(--gold));display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;box-shadow:0 0 20px rgba(225,48,108,.25)}
+.b-name{font-size:14px;font-weight:800;letter-spacing:-.02em}
+.b-sub{font-size:10px;color:var(--muted)}
+
+.acct{background:rgba(225,48,108,.08);border:1px solid rgba(225,48,108,.18);border-radius:10px;padding:11px 13px;margin-bottom:18px}
+.acct-lbl{font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.acct-name{font-size:13px;font-weight:700}
+.acct-status{display:flex;align-items:center;gap:5px;margin-top:5px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-green{background:var(--green)}.dot-gold{background:var(--gold)}.dot-red{background:var(--red)}.dot-blue{background:var(--blue)}
+.dot-pulse{animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.status-txt{font-size:10px;font-weight:700;letter-spacing:.07em}
+
+.nav-btn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;margin-bottom:2px;text-align:left;border-left:2px solid transparent;transition:all .15s;font-family:'Inter',sans-serif}
+.nav-btn.on{color:#fff;background:rgba(225,48,108,.12);border-left-color:var(--pink)}
+.nav-btn:hover:not(.on){color:#fff;background:rgba(255,255,255,.04)}
+
+.countdown{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:11px 13px;margin-top:auto}
+.cd-lbl{font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.cd-time{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--gold);letter-spacing:.06em}
+
+/* ── Controls ── */
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.page-title{font-size:22px;font-weight:900;letter-spacing:-.03em}
+.page-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.ctrls{display:flex;gap:8px;flex-shrink:0}
+
+.btn{padding:8px 18px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-1px)}
+.btn-start{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 4px 16px rgba(225,48,108,.3)}
+.btn-start:hover{box-shadow:0 6px 22px rgba(225,48,108,.45)}
+.btn-pause{background:rgba(252,176,69,.12);border:1px solid rgba(252,176,69,.25);color:var(--gold)}
+.btn-stop{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.25);color:var(--red)}
+.btn-resume{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);color:var(--green)}
+.btn-ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-pink{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;padding:11px 0;width:100%;font-size:13px;border-radius:10px;box-shadow:0 4px 18px rgba(225,48,108,.3)}
+
+/* ── Stat cards ── */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.sc{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc.p::before{background:linear-gradient(90deg,transparent,var(--purple),transparent)}
+.sc.r::before{background:linear-gradient(90deg,transparent,var(--pink),transparent)}
+.sc.g::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.sc.gr::before{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.sc.b::before{background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.sc.v::before{background:linear-gradient(90deg,transparent,var(--violet),transparent)}
+.sc-lbl{font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.sc-val{font-size:24px;font-weight:900;letter-spacing:-.03em}
+
+/* ── Cards ── */
+.card{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px 18px}
+.card-head{font-size:12px;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.two{display:grid;grid-template-columns:1fr 280px;gap:12px}
+
+/* ── Logs ── */
+.log-wrap{height:230px;overflow-y:auto}
+.log-item{display:flex;gap:7px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);animation:fUp .2s ease}
+@keyframes fUp{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.li-ic{font-size:10px;min-width:12px;margin-top:1px}
+.li-ts{font-size:9px;color:rgba(255,255,255,.25);font-family:'JetBrains Mono',monospace;min-width:58px;margin-top:1px}
+.li-msg{font-size:11px;color:rgba(255,255,255,.75);line-height:1.4}
+.log-info .li-ic{color:var(--blue)}.log-success .li-ic{color:var(--green)}
+.log-warn .li-ic{color:var(--gold)}.log-error .li-ic{color:var(--red)}.log-ai .li-ic{color:var(--violet)}
+.live-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:var(--green);font-weight:700}
+.live-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+
+/* ── Post cards ── */
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pc{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:12px;overflow:hidden;animation:fUp .3s ease}
+.pt{height:100px;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;overflow:hidden}
+.pt img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.pt-badge{position:absolute;top:7px;right:7px;border-radius:14px;padding:2px 8px;font-size:9px;font-weight:700;z-index:1}
+.badge-live{background:rgba(74,222,128,.2);color:var(--green);border:1px solid rgba(74,222,128,.3)}
+.badge-gen{background:rgba(252,176,69,.15);color:var(--gold);border:1px solid rgba(252,176,69,.25)}
+.badge-fail{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.25)}
+.pb{padding:10px 12px}
+.pb-topic{font-size:10px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-cap{font-size:11px;color:rgba(255,255,255,.8);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px}
+.pb-tags{font-size:9px;color:var(--violet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-metrics{display:flex;gap:8px;margin-top:6px}
+.pb-metrics span{font-size:10px;color:var(--muted)}
+.ig-link{font-size:10px;color:var(--blue);margin-top:4px;display:inline-block}
+
+/* ── Settings ── */
+.set-grid{display:flex;flex-direction:column;gap:8px;max-width:500px}
+.set-row{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center}
+.sr-lbl{font-size:13px;font-weight:600}.sr-sub{font-size:11px;color:var(--muted);margin-top:1px}
+select.sf,input[type=time].sf{background:#111118;border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:6px 10px;color:#fff;font-size:12px;outline:none;font-family:'Inter',sans-serif;cursor:pointer;color-scheme:dark}
+.note{background:rgba(252,176,69,.06);border:1px solid rgba(252,176,69,.18);border-radius:10px;padding:12px 14px;font-size:12px;color:rgba(255,255,255,.5);line-height:1.6;margin-top:6px}
+
+/* ── Login overlay ── */
+#login-wrap{position:fixed;inset:0;background:rgba(8,9,16,.97);display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(8px)}
+.login-box{width:400px;padding:40px}
+.lo-logo{text-align:center;margin-bottom:32px}
+.lo-icon{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--purple),var(--pink),var(--gold));display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:28px;box-shadow:0 0 40px rgba(225,48,108,.35)}
+.lo-logo h1{font-size:26px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(135deg,var(--purple),var(--pink),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lo-logo p{font-size:13px;color:var(--muted);margin-top:5px}
+.field-lbl{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;display:block}
+.field{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:11px 13px;color:#fff;font-size:14px;outline:none;margin-bottom:13px;font-family:'Inter',sans-serif;transition:border-color .2s}
+.field:focus{border-color:var(--pink)}
+.err{color:var(--red);font-size:12px;margin-bottom:10px;display:none;line-height:1.5}
+.lo-note{font-size:11px;color:rgba(255,255,255,.3);text-align:center;margin-top:14px;line-height:1.6}
+
+/* ── Util ── */
+.empty{text-align:center;padding:50px 0;color:var(--muted)}
+.empty .ei{font-size:36px;margin-bottom:10px}
+.sep{height:1px;background:rgba(255,255,255,.06);margin:18px 0}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-wrap">
+  <div class="login-box">
+    <div class="lo-logo">
+      <div class="lo-icon">📸</div>
+      <h1>InstaFlow AI</h1>
+      <p>Enter your Instagram to start automating</p>
+    </div>
+    <label class="field-lbl">Instagram Username</label>
+    <input id="f-user" class="field" placeholder="@your_username" autocomplete="username">
+    <label class="field-lbl">Instagram Password</label>
+    <input id="f-pass" class="field" type="password" placeholder="Your password" autocomplete="current-password">
+    <div id="login-err" class="err"></div>
+    <button class="btn btn-pink" id="login-btn" onclick="doLogin()">Connect Instagram →</button>
+    <p class="lo-note">🔒 Your credentials are used only to post on your behalf.<br>Use a Creator or Business account for best results.</p>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div id="shell">
+  <!-- Sidebar -->
+  <div id="side">
+    <div class="brand">
+      <div class="b-icon">📸</div>
+      <div><div class="b-name">InstaFlow</div><div class="b-sub">AI Agent</div></div>
+    </div>
+    <div class="acct">
+      <div class="acct-lbl">Connected</div>
+      <div class="acct-name" id="sb-user">@—</div>
+      <div class="acct-status">
+        <div class="dot dot-blue" id="sb-dot"></div>
+        <span class="status-txt" id="sb-status">READY</span>
+      </div>
+    </div>
+    <button class="nav-btn on" onclick="nav('overview')">📊 Overview</button>
+    <button class="nav-btn"   onclick="nav('posts')">🎬 Posts</button>
+    <button class="nav-btn"   onclick="nav('logs')">📋 Full Logs</button>
+    <button class="nav-btn"   onclick="nav('settings')">⚙️ Settings</button>
+    <div style="flex:1"></div>
+    <div class="countdown" id="cd-card" style="display:none">
+      <div class="cd-lbl">Next Post In</div>
+      <div class="cd-time" id="cd-time">—</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%" onclick="doLogout()">Disconnect</button>
+  </div>
+
+  <!-- Main -->
+  <div id="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="pg-title">Dashboard</div>
+        <div class="page-sub" id="pg-sub"></div>
+      </div>
+      <div class="ctrls" id="ctrls">
+        <button class="btn btn-start" onclick="startBot()">▶ Start</button>
+      </div>
+    </div>
+
+    <!-- Overview -->
+    <div id="pg-overview">
+      <div class="sg">
+        <div class="sc p"><div class="sc-lbl">Total Reach</div><div class="sc-val" id="st-reach">0</div></div>
+        <div class="sc r"><div class="sc-lbl">Likes</div><div class="sc-val" id="st-likes">0</div></div>
+        <div class="sc g"><div class="sc-lbl">Comments</div><div class="sc-val" id="st-comments">0</div></div>
+        <div class="sc gr"><div class="sc-lbl">Followers</div><div class="sc-val" id="st-followers">—</div></div>
+        <div class="sc b"><div class="sc-lbl">Following</div><div class="sc-val" id="st-following">—</div></div>
+        <div class="sc v"><div class="sc-lbl">Posts Made</div><div class="sc-val" id="st-posts">0</div></div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <div class="card-head"><span id="log-badge">Activity Feed</span><button class="btn btn-ghost btn-sm" onclick="clearLogs()">Clear</button></div>
+          <div class="log-wrap" id="log-feed"><div class="empty"><div class="ei">⚡</div>Press Start to begin</div></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:10px">Latest Post</div>
+          <div id="latest-post"><div class="card empty" style="height:200px"><div class="ei">🎬</div>No posts yet</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Posts -->
+    <div id="pg-posts" style="display:none">
+      <div class="pg" id="posts-grid">
+        <div class="empty" style="grid-column:span 3"><div class="ei">🎬</div>No posts yet</div>
+      </div>
+    </div>
+
+    <!-- Full Logs -->
+    <div id="pg-logs" style="display:none">
+      <div class="card">
+        <div class="card-head">System Logs <button class="btn btn-ghost btn-sm" onclick="clearLogs()">Clear</button></div>
+        <div id="full-log" style="height:calc(100vh - 175px);overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="pg-settings" style="display:none">
+      <div class="set-grid">
+        <div class="set-row">
+          <div><div class="sr-lbl">Post Time (IST)</div><div class="sr-sub">Daily posting time in India Standard Time</div></div>
+          <input type="time" class="sf" id="s-time" value="08:00">
+        </div>
+        <div class="set-row">
+          <div><div class="sr-lbl">Niche</div><div class="sr-sub">Content focus area for AI</div></div>
+          <select class="sf" id="s-niche">
+            <option>General Trending</option><option>Tech & AI</option>
+            <option>Fashion & Lifestyle</option><option>Finance & Crypto</option>
+            <option>Health & Wellness</option><option>Entertainment</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <div><div class="sr-lbl">Language</div><div class="sr-sub">Caption language</div></div>
+          <select class="sf" id="s-lang">
+            <option>English</option><option>Hindi</option><option>Hinglish</option>
+            <option>Tamil</option><option>Telugu</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-start" onclick="saveSettings()">Save Settings</button>
+          <button class="btn btn-ghost" onclick="postNow()">🚀 Post Right Now</button>
+        </div>
+        <div class="note">
+          <b>🚀 Post Right Now</b> — triggers an immediate post to test the full pipeline.<br><br>
+          <b>⚙️ Anthropic API Key</b> — add <code>ANTHROPIC_API_KEY</code> as an environment variable in Railway/Render for AI-generated content. Without it, pre-written content is used.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let STATUS = 'idle', POSTS = [], cd_iv = null, es = null;
+const GRADS = ['linear-gradient(135deg,#f093fb,#f5576c)','linear-gradient(135deg,#4facfe,#00f2fe)',
+  'linear-gradient(135deg,#43e97b,#38f9d7)','linear-gradient(135deg,#fa709a,#fee140)',
+  'linear-gradient(135deg,#a18cd1,#fbc2eb)','linear-gradient(135deg,#667eea,#764ba2)'];
+const LOG_IC = {info:'›',success:'✓',warn:'⚠',error:'✕',ai:'✦'};
+
+// ─── Boot ────────────────────────────────────────────────────────────────────
+window.onload = async () => {
+  document.getElementById('pg-sub').textContent =
+    new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const st = await apiFetch('/api/state');
+  if (st && st.logged_in) {
+    enterDash(st);
+  }
+};
+
+// ─── Login ───────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const user = document.getElementById('f-user').value.trim().replace(/^@/,'');
+  const pass = document.getElementById('f-pass').value.trim();
+  const err  = document.getElementById('login-err');
+  const btn  = document.getElementById('login-btn');
+  if (!user || !pass) { showErr('Enter both username and password.'); return; }
+  btn.textContent = 'Connecting…'; btn.disabled = true;
+  err.style.display = 'none';
+  const res = await apiFetch('/api/login', 'POST', {username:user, password:pass});
+  btn.textContent = 'Connect Instagram →'; btn.disabled = false;
+  if (res && res.ok) {
+    const st = await apiFetch('/api/state');
+    enterDash(st);
+  } else {
+    showErr(res?.error || 'Login failed. Try again.');
+  }
+}
+function showErr(msg) {
+  const e = document.getElementById('login-err');
+  e.textContent = msg; e.style.display = 'block';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function enterDash(st) {
+  document.getElementById('login-wrap').style.display = 'none';
+  applyState(st);
+  connectSSE();
+  if (st.status === 'running') startCountdown();
+}
+
+// ─── SSE ─────────────────────────────────────────────────────────────────────
+function connectSSE() {
+  if (es) es.close();
+  es = new EventSource('/api/stream');
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if (d.msg !== 'connected') appendLog(d);
+  };
+  es.onerror = () => setTimeout(connectSSE, 4000);
+}
+
+// ─── State apply ─────────────────────────────────────────────────────────────
+function applyState(st) {
+  if (!st) return;
+  STATUS = st.status || 'idle';
+  POSTS  = st.posts  || [];
+
+  // sidebar
+  document.getElementById('sb-user').textContent = '@' + (st.username || '—');
+  updateStatusDot(STATUS);
+
+  // stats
+  const s = st.stats || {};
+  setText('st-reach',    fmt(s.reach    || 0));
+  setText('st-likes',    fmt(s.likes    || 0));
+  setText('st-comments', fmt(s.comments || 0));
+  setText('st-followers',s.followers != null ? fmt(s.followers) : '—');
+  setText('st-following',s.following != null ? fmt(s.following) : '—');
+  setText('st-posts',    String(s.posts || 0));
+
+  // controls
+  renderControls();
+  renderPosts();
+
+  // logs
+  const logs = st.logs || [];
+  const lf = document.getElementById('log-feed');
+  const fl = document.getElementById('full-log');
+  if (logs.length) {
+    lf.innerHTML = logs.slice(-40).map(logHTML).join('');
+    fl.innerHTML = logs.map(logHTML).join('');
+    lf.scrollTop = lf.scrollHeight;
+    fl.scrollTop = fl.scrollHeight;
+  }
+
+  // settings
+  const cfg = st.settings || {};
+  if (cfg.post_time) document.getElementById('s-time').value = cfg.post_time;
+  if (cfg.niche) document.getElementById('s-niche').value = cfg.niche;
+  if (cfg.language) document.getElementById('s-lang').value = cfg.language;
+}
+
+// ─── Controls ────────────────────────────────────────────────────────────────
+function renderControls() {
+  const c = document.getElementById('ctrls');
+  const map = {
+    idle:    `<button class="btn btn-start" onclick="startBot()">▶ Start</button>`,
+    running: `<button class="btn btn-pause" onclick="pauseBot()">⏸ Pause</button><button class="btn btn-stop" onclick="stopBot()">⏹ Stop</button>`,
+    paused:  `<button class="btn btn-resume" onclick="resumeBot()">▶ Resume</button><button class="btn btn-stop" onclick="stopBot()">⏹ Stop</button>`,
+  };
+  c.innerHTML = map[STATUS] || `<button class="btn btn-ghost" onclick="resetBot()">↺ Reset</button>`;
+}
+
+function updateStatusDot(s) {
+  const d  = document.getElementById('sb-dot');
+  const lb = document.getElementById('sb-status');
+  d.className = 'dot ' + ({idle:'dot-blue',running:'dot-green dot-pulse',paused:'dot-gold',stopped:'dot-red'}[s]||'dot-blue');
+  lb.textContent = {idle:'READY',running:'LIVE',paused:'PAUSED',stopped:'STOPPED'}[s]||'READY';
+  lb.style.color = {idle:'var(--blue)',running:'var(--green)',paused:'var(--gold)',stopped:'var(--red)'}[s]||'var(--blue)';
+  const badge = document.getElementById('log-badge');
+  badge.innerHTML = s === 'running' ? '<span class="live-badge">Live Activity</span>' : 'Activity Feed';
+}
+
+// ─── Bot controls ─────────────────────────────────────────────────────────────
+async function startBot() {
+  const cfg = {
+    post_time: document.getElementById('s-time').value,
+    niche:     document.getElementById('s-niche').value,
+    language:  document.getElementById('s-lang').value,
+  };
+  await apiFetch('/api/start','POST', cfg);
+  STATUS = 'running'; updateStatusDot('running'); renderControls(); startCountdown();
+}
+async function pauseBot()  { await apiFetch('/api/pause','POST'); STATUS='paused'; updateStatusDot('paused'); renderControls(); clearInterval(cd_iv); document.getElementById('cd-card').style.display='none'; }
+async function resumeBot() { await apiFetch('/api/resume','POST'); STATUS='running'; updateStatusDot('running'); renderControls(); startCountdown(); }
+async function stopBot()   { await apiFetch('/api/stop','POST'); STATUS='idle'; updateStatusDot('idle'); renderControls(); clearInterval(cd_iv); document.getElementById('cd-card').style.display='none'; }
+function resetBot() { STATUS='idle'; updateStatusDot('idle'); renderControls(); }
+async function doLogout()  { if (!confirm('Disconnect Instagram?')) return; await apiFetch('/api/logout','POST'); location.reload(); }
+async function postNow()   { if (!confirm('Post to Instagram right now?')) return; await apiFetch('/api/post-now','POST'); alert('Posting started! Watch the Activity Feed.'); }
+async function saveSettings() {
+  await apiFetch('/api/settings','POST', {
+    post_time: document.getElementById('s-time').value,
+    niche:     document.getElementById('s-niche').value,
+    language:  document.getElementById('s-lang').value,
+  });
+  alert('Settings saved!');
+}
+
+// ─── Countdown ───────────────────────────────────────────────────────────────
+function startCountdown() {
+  document.getElementById('cd-card').style.display = '';
+  clearInterval(cd_iv);
+  cd_iv = setInterval(() => {
+    const t   = (document.getElementById('s-time').value || '08:00').split(':');
+    const now = new Date();
+    const nx  = new Date(); nx.setHours(+t[0],+t[1],0,0);
+    if (nx <= now) nx.setDate(nx.getDate()+1);
+    const d   = nx - now;
+    const hh  = String(Math.floor(d/3600000)).padStart(2,'0');
+    const mm  = String(Math.floor(d%3600000/60000)).padStart(2,'0');
+    const ss  = String(Math.floor(d%60000/1000)).padStart(2,'0');
+    document.getElementById('cd-time').textContent = `${hh}:${mm}:${ss}`;
+  }, 1000);
+}
+
+// ─── Render posts ─────────────────────────────────────────────────────────────
+function renderPosts() {
+  const grid = document.getElementById('posts-grid');
+  const lp   = document.getElementById('latest-post');
+  if (!POSTS.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:span 3"><div class="ei">🎬</div>No posts yet</div>';
+    lp.innerHTML   = '<div class="card empty" style="height:200px"><div class="ei">🎬</div>No posts yet</div>';
+    return;
+  }
+  grid.innerHTML = POSTS.map((p,i) => postCard(p,i)).join('');
+  lp.innerHTML   = postCard(POSTS[0], 0);
+}
+
+function postCard(p, i) {
+  const grad = GRADS[i % GRADS.length];
+  const img  = p.image ? `<img src="/static/generated/${p.image}" onerror="this.style.display='none'">` : '';
+  const badge = p.status === 'posted' ? 'badge-live">✓ LIVE'
+              : p.status === 'generating' ? 'badge-gen">⚡ GENERATING'
+              : 'badge-fail">✕ FAILED';
+  const link  = p.url ? `<a class="ig-link" href="${p.url}" target="_blank">↗ View on Instagram</a>` : '';
+  const met   = (p.likes || p.comments) ? `<div class="pb-metrics"><span>❤️ ${fmt(p.likes||0)}</span><span>💬 ${fmt(p.comments||0)}</span></div>` : '';
+  return `<div class="pc">
+    <div class="pt" style="background:${grad}">${img}<span class="pt-badge ${badge}</span></div>
+    <div class="pb">
+      <div class="pb-topic">${esc(p.topic||'')}</div>
+      <div class="pb-cap">${esc(p.caption||p.error||'Generating…')}</div>
+      <div class="pb-tags">${esc((p.hashtags||'').slice(0,50))}</div>
+      ${met}${link}
+    </div>
+  </div>`;
+}
+
+// ─── Logs ────────────────────────────────────────────────────────────────────
+function logHTML(l) {
+  const ic = LOG_IC[l.level] || '•';
+  return `<div class="log-item log-${l.level}"><span class="li-ic">${ic}</span><span class="li-ts">${l.ts||''}</span><span class="li-msg">${esc(l.msg)}</span></div>`;
+}
+
+function appendLog(l) {
+  const lf = document.getElementById('log-feed');
+  const fl = document.getElementById('full-log');
+  const empty = lf.querySelector('.empty');
+  if (empty) lf.innerHTML = '';
+  const h = logHTML(l);
+  lf.insertAdjacentHTML('beforeend', h);
+  fl.insertAdjacentHTML('beforeend', h);
+  lf.scrollTop = lf.scrollHeight;
+  fl.scrollTop = fl.scrollHeight;
+
+  // Refresh posts on cycle events
+  if (l.level === 'success' && (l.msg.includes('Posted!') || l.msg.includes('Metrics'))) {
+    setTimeout(async () => {
+      const st = await apiFetch('/api/state');
+      if (st) { POSTS = st.posts||[]; renderPosts(); applyState(st); }
+    }, 500);
+  }
+}
+
+async function clearLogs() {
+  document.getElementById('log-feed').innerHTML = '<div class="empty"><div class="ei">⚡</div>Logs cleared</div>';
+  document.getElementById('full-log').innerHTML = '';
+}
+
+// ─── Nav ─────────────────────────────────────────────────────────────────────
+const PAGES = ['overview','posts','logs','settings'];
+const TITLES = {overview:'Dashboard',posts:'Generated Posts',logs:'Activity Logs',settings:'Settings'};
+function nav(page) {
+  PAGES.forEach(p => {
+    document.getElementById('pg-'+p).style.display = p===page?'':'none';
+    document.querySelectorAll('.nav-btn')[PAGES.indexOf(p)].classList.toggle('on', p===page);
+  });
+  document.getElementById('pg-title').textContent = TITLES[page];
+  if (page === 'posts') renderPosts();
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function fmt(n){ return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n||0); }
+function setText(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+async function apiFetch(url, method='GET', body=null) {
+  try {
+    const opts = {method, headers:{'Content-Type':'application/json'}};
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(url, opts);
+    return await r.json();
+  } catch(e) { return null; }
+}
+</script>
+</body>
+</html>

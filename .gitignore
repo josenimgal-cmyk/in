@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+session_*.json
+state.json
+static/generated/*.jpg
+static/generated/*.png
+*.egg-info/
+dist/
+build/
+.DS_Store
+venv/
+.venv/
